@@ -1,0 +1,255 @@
+<div>
+  <!-- Encabezado -->
+  <div class="flex justify-between items-center mb-8">
+    <div>
+      <h2 class="text-3xl font-bold text-slate-800">Examen Final</h2>
+      <p class="text-gray-500 mt-2">Administración del examen integral de inglés.</p>
+    </div>
+
+    <button
+      (click)="mostrarFormularioCrear()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl shadow-lg transition"
+    >
+      + Crear Examen
+    </button>
+  </div>
+
+  <!-- Formulario -->
+  <div *ngIf="mostrarFormulario" class="bg-white rounded-3xl shadow-lg p-8 mb-10">
+    <h3 class="text-2xl font-bold text-slate-800 mb-8">
+      {{ modoEdicion ? 'Editar Examen Final' : 'Crear Examen Final' }}
+    </h3>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="font-semibold">Título del examen</label>
+        <input
+          type="text"
+          [(ngModel)]="nuevoExamen.titulo"
+          class="w-full border rounded-xl p-3 mt-2"
+          placeholder="Ejemplo: Examen Final de Inglés"
+        />
+      </div>
+
+      <div>
+        <label class="font-semibold">Fecha de aplicación</label>
+        <input
+          type="date"
+          [(ngModel)]="nuevoExamen.fecha_aplicacion"
+          class="w-full border rounded-xl p-3 mt-2"
+        />
+      </div>
+
+      <div>
+        <label class="font-semibold">Módulo asignado</label>
+        <select [(ngModel)]="nuevoExamen.modulo_id" class="w-full border rounded-xl p-3 mt-2">
+          <option value="">Selecciona un módulo</option>
+
+          <option *ngFor="let modulo of modulos" [value]="modulo.id">
+            Curso #{{ modulo.numero_curso }} - {{ modulo.nombre }} ({{ modulo.nivel }})
+          </option>
+        </select>
+      </div>
+
+      <div>
+        <label class="font-semibold">Estado</label>
+        <select [(ngModel)]="nuevoExamen.estado" class="w-full border rounded-xl p-3 mt-2">
+          <option>Activo</option>
+          <option>Inactivo</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="font-semibold">Total de puntaje</label>
+        <input
+          type="text"
+          [value]="totalPuntaje() + ' puntos'"
+          readonly
+          class="w-full border rounded-xl p-3 mt-2 bg-slate-100"
+        />
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="font-semibold">Descripción</label>
+        <textarea
+          [(ngModel)]="nuevoExamen.descripcion"
+          rows="3"
+          class="w-full border rounded-xl p-3 mt-2"
+          placeholder="Descripción general del examen"
+        ></textarea>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="font-semibold">Instrucciones</label>
+        <textarea
+          [(ngModel)]="nuevoExamen.instrucciones"
+          rows="4"
+          class="w-full border rounded-xl p-3 mt-2"
+          placeholder="Indicaciones para los alumnos"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Puntajes -->
+    <div class="mt-8">
+      <h4 class="text-xl font-bold text-slate-800 mb-4">Puntaje por habilidad</h4>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div>
+          <label class="font-semibold">Reading</label>
+          <input
+            type="number"
+            [(ngModel)]="nuevoExamen.puntaje_reading"
+            class="w-full border rounded-xl p-3 mt-2"
+          />
+        </div>
+
+        <div>
+          <label class="font-semibold">Writing</label>
+          <input
+            type="number"
+            [(ngModel)]="nuevoExamen.puntaje_writing"
+            class="w-full border rounded-xl p-3 mt-2"
+          />
+        </div>
+
+        <div>
+          <label class="font-semibold">Listening</label>
+          <input
+            type="number"
+            [(ngModel)]="nuevoExamen.puntaje_listening"
+            class="w-full border rounded-xl p-3 mt-2"
+          />
+        </div>
+
+        <div>
+          <label class="font-semibold">Speaking</label>
+          <input
+            type="number"
+            [(ngModel)]="nuevoExamen.puntaje_speaking"
+            class="w-full border rounded-xl p-3 mt-2"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex gap-4 mt-8">
+      <button
+        (click)="guardarExamen()"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl"
+      >
+        {{ modoEdicion ? 'Actualizar Examen' : 'Guardar Examen' }}
+      </button>
+
+      <button
+        type="button"
+        (click)="cancelarExamen()"
+        class="px-6 py-3 rounded-xl bg-gray-300 hover:bg-gray-400 transition"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+
+  <!-- Sin exámenes -->
+  <div *ngIf="examenes.length === 0" class="bg-white rounded-3xl p-10 text-center shadow-sm">
+    <h3 class="text-xl font-semibold text-slate-700">No hay exámenes registrados</h3>
+
+    <p class="text-gray-500 mt-2">Crea el primer examen final del curso.</p>
+  </div>
+
+  <!-- Tarjetas -->
+  <div *ngIf="examenes.length > 0" class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <div *ngFor="let examen of examenes" class="bg-white rounded-3xl shadow-sm p-6">
+      <div class="flex justify-between items-start">
+        <div>
+          <h3 class="text-2xl font-bold text-slate-800">
+            {{ examen.titulo }}
+          </h3>
+
+          <p class="text-gray-500 mt-2">
+            {{ examen.descripcion || 'Sin descripción registrada.' }}
+          </p>
+        </div>
+
+        <span class="px-3 py-1 rounded-full text-sm" [ngClass]="colorEstado(examen.estado)">
+          {{ examen.estado }}
+        </span>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+        <div class="bg-slate-100 rounded-2xl p-4">
+          <p class="font-bold text-indigo-600">{{ examen.puntaje_reading }}</p>
+          <p class="text-sm text-gray-500">Reading</p>
+        </div>
+
+        <div class="bg-slate-100 rounded-2xl p-4">
+          <p class="font-bold text-indigo-600">{{ examen.puntaje_writing }}</p>
+          <p class="text-sm text-gray-500">Writing</p>
+        </div>
+
+        <div class="bg-slate-100 rounded-2xl p-4">
+          <p class="font-bold text-indigo-600">{{ examen.puntaje_listening }}</p>
+          <p class="text-sm text-gray-500">Listening</p>
+        </div>
+
+        <div class="bg-slate-100 rounded-2xl p-4">
+          <p class="font-bold text-indigo-600">{{ examen.puntaje_speaking }}</p>
+          <p class="text-sm text-gray-500">Speaking</p>
+        </div>
+      </div>
+
+      <!-- TOTAL -->
+      <div class="mt-4 text-center">
+        <span class="bg-indigo-100 text-indigo-700 px-4 py-2 rounded-full font-semibold">
+          Total del examen: {{ totalPuntajeExamen(examen) }} puntos
+        </span>
+      </div>
+
+      <div class="mt-6 text-sm text-slate-600 space-y-2">
+        <p>Módulo asignado: {{ obtenerNombreModulo(examen.modulo_id) }}</p>
+        <p>Fecha de aplicación: {{ examen.fecha_aplicacion }}</p>
+        <p>Fecha de creación: {{ examen.fecha_creacion | date: 'dd/MM/yyyy HH:mm' }}</p>
+      </div>
+
+      <div class="flex flex-col gap-3 mt-6">
+        <button
+          (click)="abrirHabilidades(examen)"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl transition"
+        >
+          Configurar habilidades
+        </button>
+
+        <div class="flex flex-col md:flex-row gap-3">
+          <button
+            (click)="cambiarEstadoExamen(examen)"
+            class="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 rounded-xl transition"
+          >
+            {{ examen.estado === 'Activo' ? 'Desactivar' : 'Activar' }}
+          </button>
+
+          <button
+            (click)="editarExamen(examen)"
+            class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl transition"
+          >
+            Editar
+          </button>
+
+          <button
+            (click)="eliminarExamen(examen.id)"
+            class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-xl transition"
+          >
+            Eliminar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPONENTE CONFIGURAR HABILIDADES -->
+  <app-admin-examen-habilidades
+    *ngIf="mostrarHabilidades"
+    [examenSeleccionado]="examenSeleccionado"
+    (cerrar)="cerrarHabilidades()"
+  ></app-admin-examen-habilidades>
+</div>

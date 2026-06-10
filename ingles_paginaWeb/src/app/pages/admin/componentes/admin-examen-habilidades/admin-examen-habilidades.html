@@ -1,0 +1,89 @@
+<div class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 p-4">
+  <div class="bg-white rounded-3xl shadow-xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-start mb-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Configurar habilidades</h2>
+
+        <p class="text-gray-500 mt-1">Examen: {{ examenSeleccionado?.titulo }}</p>
+      </div>
+
+      <button (click)="cerrarComponente()" class="text-gray-500 hover:text-red-500 text-2xl">
+        ×
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-slate-50 rounded-2xl p-5">
+        <h3 class="text-xl font-bold text-indigo-600 mb-2">Reading</h3>
+
+        <p class="text-sm text-gray-500 mb-3">
+          Agrega el texto de lectura, preguntas o indicaciones.
+        </p>
+
+        <textarea
+          [(ngModel)]="habilidad.reading"
+          rows="4"
+          placeholder="Ejemplo: Read the following text and answer the questions..."
+          class="w-full border rounded-xl p-3"
+        ></textarea>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-5">
+        <h3 class="text-xl font-bold text-indigo-600 mb-2">Writing</h3>
+
+        <p class="text-sm text-gray-500 mb-3">Escribe la indicación para la redacción.</p>
+
+        <textarea
+          [(ngModel)]="habilidad.writing"
+          rows="4"
+          placeholder="Ejemplo: Write a short paragraph about your daily routine..."
+          class="w-full border rounded-xl p-3"
+        ></textarea>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-5">
+        <h3 class="text-xl font-bold text-indigo-600 mb-2">Listening</h3>
+
+        <p class="text-sm text-gray-500 mb-3">Agrega indicaciones, enlace de audio o preguntas.</p>
+
+        <textarea
+          [(ngModel)]="habilidad.listening"
+          rows="4"
+          placeholder="Ejemplo: Listen to the audio and answer the questions..."
+          class="w-full border rounded-xl p-3"
+        ></textarea>
+      </div>
+
+      <div class="bg-slate-50 rounded-2xl p-5">
+        <h3 class="text-xl font-bold text-indigo-600 mb-2">Speaking</h3>
+
+        <p class="text-sm text-gray-500 mb-3">
+          Escribe la indicación para evaluar la expresión oral.
+        </p>
+
+        <textarea
+          [(ngModel)]="habilidad.speaking"
+          rows="4"
+          placeholder="Ejemplo: Record yourself introducing your family..."
+          class="w-full border rounded-xl p-3"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-4 mt-8">
+      <button
+        (click)="guardarHabilidades()"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl"
+      >
+        Guardar habilidades
+      </button>
+
+      <button
+        (click)="cerrarComponente()"
+        class="bg-gray-300 hover:bg-gray-400 px-6 py-3 rounded-xl"
+      >
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,73 @@
+<div class="bg-white rounded-2xl shadow-sm p-8">
+  <h2 class="text-3xl font-bold text-slate-800 mb-8">Mis Resultados</h2>
+
+  <div *ngIf="loading">
+    <p class="text-gray-500">Cargando resultados...</p>
+  </div>
+
+  <div *ngIf="!loading && resultados.length === 0">
+    <p class="text-gray-500">
+      Tu examen fue enviado, pero aún está pendiente de revisión por el docente.
+    </p>
+  </div>
+
+  <div *ngIf="!loading && resultados.length > 0" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div
+      *ngFor="let resultado of resultados"
+      class="border rounded-2xl p-6 hover:shadow-md transition"
+    >
+      <h3 class="text-2xl font-bold text-slate-800">
+        {{ resultado.examenes_finales?.titulo }}
+      </h3>
+
+      <p class="text-gray-500 mt-2">
+        {{ resultado.examenes_finales?.descripcion }}
+      </p>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5 text-center">
+        <div class="bg-slate-100 rounded-xl p-3">
+          <p class="font-bold text-indigo-600">{{ resultado.reading }}</p>
+          <p class="text-xs text-gray-500">Reading</p>
+        </div>
+
+        <div class="bg-slate-100 rounded-xl p-3">
+          <p class="font-bold text-indigo-600">{{ resultado.writing }}</p>
+          <p class="text-xs text-gray-500">Writing</p>
+        </div>
+
+        <div class="bg-slate-100 rounded-xl p-3">
+          <p class="font-bold text-indigo-600">{{ resultado.listening }}</p>
+          <p class="text-xs text-gray-500">Listening</p>
+        </div>
+
+        <div class="bg-slate-100 rounded-xl p-3">
+          <p class="font-bold text-indigo-600">{{ resultado.speaking }}</p>
+          <p class="text-xs text-gray-500">Speaking</p>
+        </div>
+      </div>
+
+      <div class="mt-5 space-y-2">
+        <p>
+          <strong>Promedio:</strong>
+          {{ resultado.promedio }}
+        </p>
+
+        <p>
+          <strong>Estado:</strong>
+          <span class="px-3 py-1 rounded-full text-sm" [ngClass]="colorEstado(resultado.estado)">
+            {{ resultado.estado }}
+          </span>
+        </p>
+
+        <p>
+          <strong>Observaciones:</strong>
+          {{ resultado.observaciones || 'Sin observaciones.' }}
+        </p>
+
+        <p class="text-sm text-gray-500">
+          Revisado el: {{ resultado.fecha_registro | date: 'dd/MM/yyyy HH:mm' }}
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

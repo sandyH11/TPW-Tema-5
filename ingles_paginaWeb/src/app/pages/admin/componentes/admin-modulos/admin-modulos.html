@@ -1,0 +1,561 @@
+<!-- Encabezado -->
+<div class="flex justify-between items-center mb-8">
+  <div>
+    <h2 class="text-3xl font-bold text-slate-800">Gestión de Módulos</h2>
+    <p class="text-gray-500 mt-2">Administración de cursos y módulos académicos.</p>
+  </div>
+
+  <button
+    (click)="mostrarFormularioCrear()"
+    class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl shadow-lg transition"
+  >
+    + Crear Módulo
+  </button>
+</div>
+
+<!-- Filtros -->
+<div class="bg-white p-5 rounded-2xl shadow-sm mb-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+  <input
+    type="text"
+    [(ngModel)]="busquedaModulo"
+    (input)="filtrarModulos()"
+    placeholder="Buscar por nombre, nivel o instructor..."
+    class="border rounded-xl px-4 py-2"
+  />
+
+  <select
+    [(ngModel)]="filtroEstado"
+    (change)="filtrarModulos()"
+    class="border rounded-xl px-4 py-2"
+  >
+    <option>Todos</option>
+    <option>Activo</option>
+    <option>Inactivo</option>
+    <option>En curso</option>
+    <option>Finalizado</option>
+    <option>Lleno</option>
+  </select>
+
+  <select
+    [(ngModel)]="ordenamiento"
+    (change)="ordenarModulos()"
+    class="border rounded-xl px-4 py-2"
+  >
+    <option value="numero">Número de curso</option>
+    <option value="nombre">Nombre</option>
+    <option value="fecha">Fecha de creación</option>
+  </select>
+</div>
+
+<!-- FORMULARIO -->
+<div *ngIf="mostrarFormularioModulo" class="bg-white rounded-3xl shadow-lg p-8 mb-10">
+  <h3 class="text-2xl font-bold text-slate-800 mb-8">
+    {{ modoEdicion ? 'Editar Módulo' : 'Crear Nuevo Módulo' }}
+  </h3>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      <label class="font-semibold">Número de curso</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoModulo.numero_curso"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Nombre del módulo</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.nombre"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Nivel del curso</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.nivel"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Profesor / Instructor asignado</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.instructor"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Periodo</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.periodo"
+        placeholder="Ejemplo: Enero - Junio 2026"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Fecha de inicio</label>
+      <input
+        type="date"
+        [(ngModel)]="nuevoModulo.fecha_inicio"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Fecha de finalización</label>
+      <input
+        type="date"
+        [(ngModel)]="nuevoModulo.fecha_fin"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <!-- DÍAS -->
+    <div class="md:col-span-2">
+      <label class="font-semibold">Días</label>
+
+      <div class="mt-3 flex flex-wrap gap-3">
+        <label class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-xl">
+          <input type="checkbox" (change)="seleccionarTodosDias($event)" />
+          Todos
+        </label>
+
+        <label
+          *ngFor="let dia of diasDisponibles"
+          class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-xl"
+        >
+          <input type="checkbox" [checked]="diaSeleccionado(dia)" (change)="seleccionarDia(dia)" />
+          {{ dia }}
+        </label>
+      </div>
+    </div>
+
+    <!-- HORARIO -->
+    <div>
+      <label class="font-semibold">Hora de inicio</label>
+      <input
+        type="time"
+        [(ngModel)]="nuevoModulo.hora_inicio"
+        (change)="generarHorario()"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Hora de finalización</label>
+      <input
+        type="time"
+        [(ngModel)]="nuevoModulo.hora_fin"
+        (change)="generarHorario()"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Horario generado</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.horario"
+        readonly
+        class="w-full border rounded-xl p-3 mt-2 bg-slate-100"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Duración automática</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.duracion"
+        readonly
+        class="w-full border rounded-xl p-3 mt-2 bg-slate-100"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Modalidad</label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoModulo.modalidad"
+        placeholder="Ejemplo: Presencial, Virtual o Mixta"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div>
+      <label class="font-semibold">Estado del módulo</label>
+      <select [(ngModel)]="nuevoModulo.estado" class="w-full border rounded-xl p-3 mt-2">
+        <option>Activo</option>
+        <option>Inactivo</option>
+        <option>En curso</option>
+        <option>Finalizado</option>
+        <option>Lleno</option>
+      </select>
+    </div>
+
+    <!-- CUPO MÁXIMO -->
+    <div class="md:col-span-2">
+      <label class="flex items-center gap-2 font-semibold">
+        <input
+          type="checkbox"
+          [(ngModel)]="nuevoModulo.tiene_cupo_maximo"
+          (change)="cambiarEstadoCupo()"
+        />
+        Activar cupo máximo
+      </label>
+    </div>
+
+    <div *ngIf="nuevoModulo.tiene_cupo_maximo">
+      <label class="font-semibold">Cupo máximo</label>
+      <input
+        type="number"
+        [(ngModel)]="nuevoModulo.cupo_maximo"
+        placeholder="Ejemplo: 25"
+        class="w-full border rounded-xl p-3 mt-2"
+      />
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="font-semibold">Descripción opcional</label>
+      <textarea
+        [(ngModel)]="nuevoModulo.descripcion"
+        rows="4"
+        placeholder="Descripción breve del módulo"
+        class="w-full border rounded-xl p-3 mt-2"
+      ></textarea>
+    </div>
+  </div>
+
+  <div class="flex gap-4 mt-8">
+    <button
+      (click)="guardarModulo()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-xl"
+    >
+      {{ modoEdicion ? 'Actualizar Módulo' : 'Guardar Módulo' }}
+    </button>
+
+    <button
+      type="button"
+      (click)="cancelarModulo()"
+      class="px-6 py-3 rounded-xl bg-gray-300 hover:bg-gray-400 transition"
+    >
+      Cancelar
+    </button>
+  </div>
+</div>
+
+<!-- TARJETAS -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+  <div *ngFor="let modulo of modulosFiltrados" class="bg-white rounded-3xl shadow-sm p-6">
+    <div class="flex justify-between items-start">
+      <div>
+        <p class="text-sm text-indigo-600 font-semibold">Curso #{{ modulo.numero_curso }}</p>
+
+        <h3 class="text-2xl font-bold text-slate-800 mt-2">
+          {{ modulo.nombre }}
+        </h3>
+      </div>
+
+      <span class="px-3 py-1 rounded-full text-sm" [ngClass]="colorEstadoModulo(modulo.estado)">
+        {{ modulo.estado }}
+      </span>
+    </div>
+
+    <p class="text-gray-500 mt-4 line-clamp-2">
+      {{
+        modulo.descripcion
+          ? modulo.descripcion.length > 90
+            ? (modulo.descripcion | slice: 0 : 90) + '...'
+            : modulo.descripcion
+          : 'Sin descripción registrada.'
+      }}
+    </p>
+
+    <div class="mt-6 space-y-2 text-sm text-slate-600">
+      <p>
+        Fecha de creación:
+        {{
+          modulo.fecha_creacion
+            ? (modulo.fecha_creacion | date: 'dd/MM/yyyy HH:mm')
+            : 'Sin fecha registrada'
+        }}
+      </p>
+
+      <p>Periodo: {{ modulo.periodo || 'No definido' }}</p>
+
+      <p>Inicio: {{ modulo.fecha_inicio || 'No definida' }}</p>
+
+      <p>Finaliza: {{ modulo.fecha_fin || 'No definida' }}</p>
+
+      <p>Inscritos: {{ modulo.total_inscritos || 0 }} alumnos</p>
+
+      <p *ngIf="modulo.tiene_cupo_maximo">
+        Cupo: {{ modulo.total_inscritos || 0 }} / {{ modulo.cupo_maximo }} alumnos
+      </p>
+
+      <div *ngIf="modulo.tiene_cupo_maximo" class="w-full bg-gray-200 rounded-full h-3 mt-3">
+        <div
+          class="bg-indigo-600 h-3 rounded-full"
+          [style.width.%]="porcentajeOcupacion(modulo)"
+        ></div>
+      </div>
+
+      <p *ngIf="modulo.tiene_cupo_maximo" class="text-xs text-gray-500 mt-1">
+        Ocupación: {{ porcentajeOcupacion(modulo) }}%
+      </p>
+    </div>
+
+    <div class="flex flex-col gap-3 mt-6">
+      <button
+        (click)="abrirModalDetalles(modulo)"
+        class="w-full bg-sky-600 hover:bg-sky-700 text-white py-2 rounded-xl transition"
+      >
+        Ver detalles
+      </button>
+
+      <button
+        (click)="abrirModalAlumnos(modulo)"
+        class="w-full bg-indigo-500 hover:bg-indigo-600 text-white py-2 rounded-xl transition"
+      >
+        Agregar alumnos
+      </button>
+
+      <button
+        (click)="abrirModalInscritos(modulo)"
+        class="w-full bg-slate-700 hover:bg-slate-800 text-white py-2 rounded-xl transition"
+      >
+        Ver inscritos
+      </button>
+
+      <button
+        (click)="exportarPDF(modulo)"
+        class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl transition"
+      >
+        Exportar PDF
+      </button>
+
+      <div class="flex gap-3">
+        <button
+          (click)="editarModulo(modulo)"
+          class="flex-1 bg-amber-500 hover:bg-amber-600 text-white py-2 rounded-xl transition"
+        >
+          Editar
+        </button>
+
+        <button
+          (click)="eliminarModulo(modulo.id)"
+          class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-xl transition"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGREGAR ALUMNOS -->
+<div
+  *ngIf="mostrarModalAlumnos"
+  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+>
+  <div class="bg-white w-full max-w-3xl rounded-3xl shadow-xl p-8">
+    <div class="flex justify-between items-start mb-6">
+      <div>
+        <h3 class="text-2xl font-bold text-slate-800">Agregar alumnos</h3>
+        <p class="text-gray-500 mt-1">Módulo: {{ moduloSeleccionado?.nombre }}</p>
+      </div>
+
+      <button (click)="cerrarModalAlumnos()" class="text-gray-500 hover:text-red-500 text-2xl">
+        ×
+      </button>
+    </div>
+
+    <input
+      type="text"
+      [(ngModel)]="busquedaAlumno"
+      (input)="buscarAlumnoModal()"
+      placeholder="Buscar alumno por nombre o correo..."
+      class="w-full border rounded-xl p-3 mb-6"
+    />
+
+    <div *ngIf="alumnosFiltrados.length === 0" class="text-center py-8 text-gray-500">
+      No hay alumnos disponibles para agregar a este módulo.
+    </div>
+
+    <div class="max-h-80 overflow-y-auto space-y-3">
+      <div
+        *ngFor="let alumno of alumnosFiltrados"
+        (click)="seleccionarAlumno(alumno.id)"
+        class="flex items-center justify-between border rounded-2xl p-4 cursor-pointer hover:bg-slate-50 transition"
+        [ngClass]="{
+          'border-indigo-500 bg-indigo-50': alumnoEstaSeleccionado(alumno.id),
+        }"
+      >
+        <div class="flex items-center gap-4">
+          <div
+            class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold"
+          >
+            {{ alumno.nombre ? alumno.nombre.charAt(0) : 'A' }}
+          </div>
+
+          <div>
+            <p class="font-semibold text-slate-800">{{ alumno.nombre }} {{ alumno.apellido }}</p>
+            <p class="text-sm text-gray-500">{{ alumno.email }}</p>
+            <span
+              class="inline-block mt-1 bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-xs"
+            >
+              {{ alumno.rol }}
+            </span>
+          </div>
+        </div>
+
+        <input
+          type="checkbox"
+          [checked]="alumnoEstaSeleccionado(alumno.id)"
+          class="w-5 h-5"
+          readonly
+        />
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-4 mt-8">
+      <button
+        (click)="cerrarModalAlumnos()"
+        class="px-6 py-3 rounded-xl bg-gray-300 hover:bg-gray-400 transition"
+      >
+        Cancelar
+      </button>
+
+      <button
+        (click)="guardarAlumnosModulo()"
+        class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition"
+      >
+        Guardar alumnos
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER INSCRITOS -->
+<div
+  *ngIf="mostrarModalInscritos"
+  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+>
+  <div class="bg-white w-full max-w-3xl rounded-3xl shadow-xl p-8">
+    <div class="flex justify-between items-start mb-6">
+      <div>
+        <h3 class="text-2xl font-bold text-slate-800">Alumnos inscritos</h3>
+        <p class="text-gray-500 mt-1">Módulo: {{ moduloSeleccionado?.nombre }}</p>
+      </div>
+
+      <button (click)="cerrarModalInscritos()" class="text-gray-500 hover:text-red-500 text-2xl">
+        ×
+      </button>
+    </div>
+
+    <div *ngIf="alumnosInscritos.length === 0" class="text-center py-10">
+      <p class="text-gray-500">No hay alumnos inscritos en este módulo.</p>
+    </div>
+
+    <div
+      *ngFor="let item of alumnosInscritos"
+      class="flex items-center justify-between border rounded-2xl p-4 mb-3"
+    >
+      <div class="flex items-center gap-4">
+        <div
+          class="w-12 h-12 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold"
+        >
+          {{ item.usuarios?.nombre ? item.usuarios.nombre.charAt(0) : 'A' }}
+        </div>
+
+        <div>
+          <p class="font-semibold text-slate-800">
+            {{ item.usuarios?.nombre }} {{ item.usuarios?.apellido }}
+          </p>
+
+          <p class="text-sm text-gray-500">{{ item.usuarios?.email }}</p>
+
+          <span
+            class="inline-block mt-1 bg-indigo-100 text-indigo-600 px-3 py-1 rounded-full text-xs"
+          >
+            {{ item.usuarios?.rol }}
+          </span>
+        </div>
+      </div>
+
+      <button
+        (click)="eliminarAlumnoDelModulo(item.alumno_id)"
+        class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl transition"
+      >
+        Quitar
+      </button>
+    </div>
+
+    <div class="flex justify-end mt-8">
+      <button
+        (click)="cerrarModalInscritos()"
+        class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition"
+      >
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALLES -->
+<div
+  *ngIf="mostrarModalDetalles"
+  class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50"
+>
+  <div class="bg-white w-full max-w-3xl rounded-3xl shadow-xl p-8">
+    <div class="flex justify-between mb-6">
+      <h3 class="text-2xl font-bold text-slate-800">Detalles del módulo</h3>
+
+      <button (click)="cerrarModalDetalles()" class="text-gray-500 hover:text-red-500 text-2xl">
+        ×
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <p><strong>Curso:</strong> {{ moduloSeleccionado?.numero_curso }}</p>
+      <p><strong>Nombre:</strong> {{ moduloSeleccionado?.nombre }}</p>
+      <p><strong>Nivel:</strong> {{ moduloSeleccionado?.nivel }}</p>
+      <p><strong>Instructor:</strong> {{ moduloSeleccionado?.instructor }}</p>
+      <p><strong>Periodo:</strong> {{ moduloSeleccionado?.periodo || 'No definido' }}</p>
+      <p><strong>Días:</strong> {{ moduloSeleccionado?.dias }}</p>
+      <p><strong>Horario:</strong> {{ moduloSeleccionado?.horario }}</p>
+      <p><strong>Duración:</strong> {{ moduloSeleccionado?.duracion }}</p>
+      <p><strong>Modalidad:</strong> {{ moduloSeleccionado?.modalidad }}</p>
+      <p><strong>Estado:</strong> {{ moduloSeleccionado?.estado }}</p>
+      <p>
+        <strong>Cupo:</strong>
+        {{
+          moduloSeleccionado?.tiene_cupo_maximo
+            ? moduloSeleccionado?.total_inscritos + ' / ' + moduloSeleccionado?.cupo_maximo
+            : 'Sin cupo máximo'
+        }}
+      </p>
+    </div>
+
+    <p class="mt-6">
+      <strong>Descripción:</strong>
+      {{ moduloSeleccionado?.descripcion || 'Sin descripción registrada.' }}
+    </p>
+
+    <div class="flex justify-end mt-8">
+      <button
+        (click)="cerrarModalDetalles()"
+        class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white transition"
+      >
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
